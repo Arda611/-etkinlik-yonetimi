@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Etkinlik Yönetim Paneli | V4</title>
+<style>
+:root{--navy:#162b40;--navy2:#213e56;--ink:#183044;--muted:#667889;--line:#e0e7ed;--accent:#136b5a;--paper:#fff;--bg:#f1f5f7;--red:#b04945}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+button,input{font:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #66b8ad;outline-offset:2px}
+.app{min-height:100vh;display:grid;grid-template-columns:254px minmax(0,1fr)}
+aside{background:var(--navy);color:white;padding:28px 18px;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 7px 18px;border-bottom:1px solid #ffffff26}
+.brandmark{height:40px;width:40px;border-radius:12px;background:#2c7869;display:grid;place-items:center;font-size:28px;font-weight:700}
+.brand strong{font-size:15px;display:block;letter-spacing:.2px}.brand small{color:#afc9d2}
+.section-label{margin:6px 8px 0;color:#adc1d1;font-size:11px;letter-spacing:1.5px;font-weight:700;text-transform:uppercase}
+.new{border:0;background:#d5f2e8;color:#124e42;border-radius:9px;padding:12px;font-weight:700}
+#eventList{display:flex;flex-direction:column;gap:6px}
+.event{border:1px solid transparent;background:transparent;color:white;text-align:left;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.event:hover,.event.active{background:var(--navy2);border-color:#42627a}
+.event strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}.event small{color:#adc1d1}
+.side-actions{margin-top:auto;display:grid;gap:8px}.side-actions button{background:transparent;border:1px solid #ffffff40;color:#fff;padding:10px;border-radius:8px;text-align:left}
+main{padding:30px clamp(18px,3vw,42px);min-width:0;max-width:1500px;width:100%;margin:0 auto}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+h1{font-size:clamp(25px,3vw,34px);margin:0;letter-spacing:-.9px}
+h2{font-size:17px;margin:0 0 18px}
+.status{font-size:12px;color:var(--accent);display:flex;align-items:center;gap:7px}.status:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.status.warn{color:#a76618}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.btn{border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);padding:9px 13px;font-weight:600}
+.btn:hover{background:#eff6f6}.btn.danger{color:var(--red);margin-left:auto}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:20px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.kpi{min-height:109px;display:flex;flex-direction:column;justify-content:center;gap:6px}.kpi span{color:var(--muted);font-weight:600;font-size:13px}.kpi strong{font-variant-numeric:tabular-nums;font-size:clamp(20px,2.2vw,28px);letter-spacing:-.7px;overflow-wrap:anywhere}
+.kpi.primary{background:var(--accent);color:white;border-color:var(--accent)}.kpi.primary span{color:#d5ece8}.kpi .negative{color:var(--red)}.kpi .positive{color:var(--accent)}
+.workspace{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+.column{display:flex;flex-direction:column;gap:18px;min-width:0}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+label{display:flex;flex-direction:column;gap:6px;min-width:0;color:var(--muted);font-weight:600;font-size:12px}
+.wide{grid-column:1/-1}
+input{min-width:0;width:100%;border:1px solid #d5dfe7;color:var(--ink);background:white;border-radius:8px;padding:10px 11px;min-height:39px}
+input[type=number]{font-variant-numeric:tabular-nums}
+.summary{display:grid;gap:0;margin:0}
+.summary div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:10px 0;align-items:center}
+.summary dt{color:var(--muted)}.summary dd{margin:0;font-weight:650;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.barchart{display:grid;gap:13px;margin-top:5px}
+.barhead{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin-bottom:5px}
+.barhead strong{color:var(--ink);font-size:12px;overflow-wrap:anywhere;text-align:right}
+.track{height:8px;background:#edf2f4;border-radius:8px;overflow:hidden}
+.fill{height:100%;background:#297d70;border-radius:8px;min-width:0}
+.footer{margin:18px 0 0;color:var(--muted);font-size:12px}
+.empty{padding:50px 20px;text-align:center;color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:1000px){.app{grid-template-columns:210px minmax(0,1fr)}.workspace{grid-template-columns:1fr}.kpi{padding:14px}}
+@media(max-width:680px){.app{display:block}aside{padding:16px}.brand{padding-bottom:10px}.side-actions{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:1fr}.kpi{min-height:78px}.fields{grid-template-columns:1fr 1fr}main{padding:20px 14px}.btn.danger{margin-left:0}}
+@media print{ @page{size:A4;margin:11mm} body{background:white;font-size:11pt}.app{display:block}aside,.toolbar,.status,.footer{display:none!important}main{padding:0;max-width:none}.topline{margin-bottom:12px}.card{padding:12px;border-radius:5px;break-inside:avoid}.workspace{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}.column,.kpis{gap:12px}.kpi{min-height:66px}.kpi.primary{background:white;color:var(--ink);border-color:var(--accent)}.kpi.primary span{color:#46645d}.kpi strong{font-size:19px}.fields{gap:7px}input{padding:6px;min-height:28px;border-color:#aaa}h2{margin-bottom:10px}.barchart{gap:8px}.track{border:1px solid #ddd}.fill{background:#297d70;print-color-adjust:exact;-webkit-print-color-adjust:exact}.summary div{padding:6px 0}}
+
+.auth-shell{min-height:100vh;display:grid;place-items:center;padding:24px}.auth-card{width:min(100%,430px);padding:32px}.auth-card h1{font-size:29px;margin-bottom:6px}.auth-card p{color:var(--muted);margin:0 0 22px;line-height:1.5}.auth-form{display:grid;gap:14px}.auth-form input{min-height:44px}.auth-actions{display:grid;gap:8px}.primary-btn{background:var(--accent);border-color:var(--accent);color:white}.primary-btn:hover{background:#0e5548}.message{min-height:20px;color:var(--red);font-size:13px;margin:0}.message.ok{color:var(--accent)}.user-info{border-top:1px solid #ffffff26;padding-top:12px;overflow-wrap:anywhere;font-size:12px;color:#b7ced8}.button:disabled,button:disabled{cursor:not-allowed;opacity:.55}.status.dirty{color:#a76618}.footer{line-height:1.5}.busy{opacity:.7;pointer-events:none}
+
+.custom-card{margin-bottom:18px}.custom-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}.custom-head h2{margin:0}
+.item-row{display:grid;grid-template-columns:minmax(135px,2fr) minmax(94px,.8fr) minmax(68px,.65fr) minmax(96px,1fr) minmax(100px,1fr) 36px;gap:9px;align-items:end;padding:12px 0;border-top:1px solid var(--line)}
+.item-row select{font:inherit;width:100%;min-width:0;border:1px solid #d5dfe7;border-radius:8px;min-height:39px;padding:8px;color:var(--ink);background:white}
+.item-amount{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-weight:600;font-size:12px}.item-amount strong{font-size:14px;color:var(--ink);min-height:39px;display:flex;align-items:center;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.remove-item{border:1px solid var(--line);border-radius:8px;min-height:39px;background:white;color:var(--red);font-size:20px;line-height:1}
+.item-empty{font-size:13px;color:var(--muted);margin:0}
+@media(max-width:1100px){.item-row{grid-template-columns:1.3fr 1fr 1fr}.item-amount{grid-column:2}.remove-item{grid-column:3}}
+@media(max-width:600px){.item-row{grid-template-columns:1fr 1fr}.item-row label:first-child{grid-column:1/-1}.item-amount{grid-column:auto}.remove-item{grid-column:auto}}
+@media print{.custom-head button,.remove-item{display:none!important}.custom-card{break-inside:auto}.item-row{grid-template-columns:1.5fr .7fr .6fr .9fr 1fr;break-inside:avoid}.item-amount{grid-column:auto}.item-row select{min-height:28px;padding:5px}.item-row input{padding:5px}.item-row label:first-child{grid-column:auto}}
+</style>
+</head>
+<body>
+<section id="authScreen" class="auth-shell">
+  <div class="card auth-card">
+    <h1>Etkinlik Yönetimi</h1>
+    <p>Bulut hesabınızla giriş yapın.</p>
+    <form id="authForm" class="auth-form">
+      <label>E-posta adresi<input id="email" type="email" required autocomplete="username" placeholder="ornek@eposta.com"></label>
+      <label>Şifre<input id="password" type="password" required minlength="8" autocomplete="current-password" placeholder="En az 8 karakter"></label>
+      <div class="auth-actions">
+        <button id="login" class="btn primary-btn" type="submit">Giriş yap</button>
+        <button id="signup" class="btn" type="button">Kayıt ol</button>
+      </div>
+      <div class="message" id="authMessage" role="status"></div>
+    </form>
+  </div>
+</section>
+<div class="app" id="app" hidden>
+<aside>
+<div class="brand"><div class="brandmark" aria-hidden="true">E</div><div><strong>Etkinlik Yönetimi</strong><small>Bütçe ve maliyet planlama</small></div></div>
+<button class="new" id="add" type="button">+ Yeni etkinlik</button>
+<p class="section-label">Etkinliklerim</p>
+<nav id="eventList" aria-label="Etkinlik listesi"></nav>
+<div class="side-actions"><div class="user-info" id="accountEmail"></div><button id="logout" type="button">Çıkış yap</button></div>
+</aside>
+<main>
+<div class="topline"><h1>Etkinlik bütçesi</h1><span class="status" id="status" role="status">Hazır</span></div>
+<div id="empty" class="card empty" hidden>Henüz etkinliğiniz yok. Yeni bir etkinlik oluşturarak başlayın.</div>
+<section id="editor">
+<div class="toolbar">
+<button class="btn primary-btn" id="saveEvent" type="button">Bütçeyi kaydet</button>
+<button class="btn" id="duplicate" type="button">Çoğalt</button>
+<button class="btn" id="csv" type="button">Excel için CSV</button>
+<button class="btn" id="print" type="button">PDF / Yazdır</button>
+<button class="btn danger" id="remove" type="button">Etkinliği sil</button>
+</div>
+<div class="kpis">
+<div class="card kpi primary"><span>Toplam gider</span><strong id="total">—</strong></div>
+<div class="card kpi"><span>Toplam gelir</span><strong id="income">—</strong></div>
+<div class="card kpi"><span>Bütçe dengesi</span><strong id="balance">—</strong></div>
+</div>
+<section class="card custom-card">
+<div class="custom-head"><h2>Özel bütçe kalemleri</h2><button class="btn" id="addItem" type="button">+ Kalem ekle</button></div>
+<div id="extraItems"></div>
+</section>
+<div class="workspace">
+<div class="column">
+<section class="card"><h2>Etkinlik bilgileri</h2>
+<div class="fields">
+<label class="wide">Etkinlik adı<input id="name" type="text" maxlength="100" placeholder="Etkinlik adı"></label>
+<label>Etkinlik tarihi<input id="date" type="date"></label>
+<label>Katılımcı sayısı<input id="people" type="number" min="0" step="1"></label>
+</div></section>
+<section class="card"><h2>Giderler</h2>
+<div class="fields">
+<label>Mekân (₺)<input id="venue" type="number" min="0" step="0.01"></label>
+<label>Kişi başı yemek (₺)<input id="meal" type="number" min="0" step="0.01"></label>
+<label>Ulaşım (₺)<input id="travel" type="number" min="0" step="0.01"></label>
+<label>Malzeme (₺)<input id="materials" type="number" min="0" step="0.01"></label>
+<label>Eğitmen ücreti (₺)<input id="instructor" type="number" min="0" step="0.01"></label>
+<label>Diğer giderler (₺)<input id="other" type="number" min="0" step="0.01"></label>
+<label class="wide">Yedek bütçe (%)<input id="reserve" type="number" min="0" step="0.1"></label>
+</div></section>
+<section class="card"><h2>Gelirler</h2><div class="fields">
+<label>Katılım ücreti / kişi (₺)<input id="ticket" type="number" min="0" step="0.01"></label>
+<label>Sponsorluk ve diğer gelirler (₺)<input id="sponsor" type="number" min="0" step="0.01"></label>
+</div></section>
+</div>
+<div class="column">
+<section class="card"><h2>Bütçe özeti</h2><dl class="summary">
+<div><dt>Yemek maliyeti</dt><dd id="food">—</dd></div>
+<div><dt>Sabit giderler</dt><dd id="fixed">—</dd></div>
+<div><dt>Özel giderler</dt><dd id="extraExpense">—</dd></div>
+<div><dt>Ara toplam</dt><dd id="subtotal">—</dd></div>
+<div><dt>Yedek bütçe</dt><dd id="buffer">—</dd></div>
+<div><dt>Kişi başı gider</dt><dd id="perPerson">—</dd></div>
+<div><dt>Katılım geliri</dt><dd id="ticketTotal">—</dd></div>
+<div><dt>Özel gelirler</dt><dd id="extraIncome">—</dd></div>
+<div><dt>Toplam gelir</dt><dd id="incomeDetail">—</dd></div>
+</dl></section>
+<section class="card"><h2>Gider dağılımı</h2><div id="chart" class="barchart" aria-label="Gider kategorileri"></div></section>
+</div>
+</div>
+<p class="footer">Veriler kaydettiğinizde hesabınıza ait bulut veritabanına gönderilir. Test sürümü; gerçek kişisel veya kurumsal veri girmeyin.</p>
+</section>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+// AYARLAR — Yalnızca proje URL'si ve sb_publishable_ ile başlayan anahtar.
+// ASLA sb_secret_ / service_role / veritabanı şifresi kullanmayın.
+const SUPABASE_URL = 'https://tjlkwmuqrhiyyzidgcjv.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_xWV2r3JoXpY3HlCsMegi6g_7aBOAilW';
+const APP_URL = 'https://arda611.github.io/-etkinlik-yonetimi/v4.html';
+
+const $=id=>document.getElementById(id);
+const numberFields=['people','venue','meal','travel','materials','instructor','other','reserve','ticket','sponsor'];
+const fields=['name','date',...numberFields];
+const money=new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'});
+const format=n=>money.format(n);
+const safeNum=(value,person=false)=>{
+  const n=Number(value);
+  return Number.isFinite(n)?Math.min(1e9,Math.max(0,person?Math.floor(n):n)):0;
+};
+let client=null,user=null,events=[],draft=null,dirty=false,busy=false;
+function message(text,ok=false){$('authMessage').textContent=text;$('authMessage').classList.toggle('ok',ok)}
+function status(text,kind=''){$('status').textContent=text;$('status').className='status '+kind}
+function setBusy(value){
+  busy=value;
+  for(const id of ['login','signup','add','duplicate','saveEvent','remove','logout','csv','print','addItem',...fields]){
+    $(id).disabled=value;
+  }
+  $('eventList').classList.toggle('busy',value);
+  for(const control of $('extraItems').querySelectorAll('input,select,button'))control.disabled=value;
+}
+function newEvent(name='Yeni etkinlik'){
+  return {id:null,name,date:'',people:0,venue:0,meal:0,travel:0,materials:0,instructor:0,other:0,reserve:10,ticket:0,sponsor:0,extra_items:[]};
+}
+const MAX_ITEMS=200;
+const itemId=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+function normalizeItems(items){
+  if(!Array.isArray(items))return [];
+  return items.slice(0,MAX_ITEMS).filter(x=>x&&typeof x==='object').map(x=>({
+    id:typeof x.id==='string'?x.id:itemId(),label:typeof x.label==='string'?x.label.slice(0,100):'',
+    kind:x.kind==='income'?'income':'expense',qty:safeNum(x.qty),unit:safeNum(x.unit)
+  }));
+}
+function copyEvent(e){return {...e,extra_items:normalizeItems(e.extra_items)}}
+function fromRow(row){
+  const result=newEvent(row.name??'Yeni etkinlik');
+  result.id=row.id;result.date=row.event_date??'';
+  for(const field of numberFields)result[field]=safeNum(row[field],field==='people');
+  result.extra_items=normalizeItems(row.extra_items);
+  return result;
+}
+function payload(e){
+  const result={name:e.name.trim()||'İsimsiz etkinlik',event_date:e.date||null};
+  for(const field of numberFields)result[field]=safeNum(e[field],field==='people');
+  result.extra_items=normalizeItems(e.extra_items);
+  return result;
+}
+function calculate(e){
+  const food=e.people*e.meal;
+  const fixed=e.venue+e.travel+e.materials+e.instructor+e.other;
+  const extras=normalizeItems(e.extra_items);
+  const extraExpense=extras.filter(x=>x.kind==='expense').reduce((n,x)=>n+x.qty*x.unit,0);
+  const extraIncome=extras.filter(x=>x.kind==='income').reduce((n,x)=>n+x.qty*x.unit,0);
+  const subtotal=food+fixed+extraExpense;
+  const buffer=subtotal*e.reserve/100;
+  const total=subtotal+buffer;
+  const ticketTotal=e.people*e.ticket,income=ticketTotal+e.sponsor+extraIncome;
+  return {food,fixed,extraExpense,extraIncome,subtotal,buffer,total,ticketTotal,income,balance:income-total,perPerson:e.people?total/e.people:null};
+}
+function renderList(){
+  $('eventList').replaceChildren();
+  for(const e of events){
+    const btn=document.createElement('button');btn.type='button';
+    btn.className='event'+(draft?.id===e.id?' active':'');
+    btn.setAttribute('aria-current',draft?.id===e.id?'true':'false');
+    const title=document.createElement('strong');title.textContent=e.name;
+    const subtitle=document.createElement('small');subtitle.textContent=format(calculate(e).total);
+    btn.append(title,subtitle);
+    btn.addEventListener('click',()=>{if(!busy&&canDiscard()){draft=copyEvent(e);dirty=false;render();status('Bulutta kayıtlı')}});
+    $('eventList').append(btn);
+  }
+}
+function canDiscard(){return !dirty||confirm('Kaydedilmemiş değişiklikler var. Değişiklikler silinsin mi?')}
+function renderSummary(){
+  if(!draft)return;
+  const c=calculate(draft);
+  for(const key of ['total','income','balance','food','fixed','extraExpense','extraIncome','subtotal','buffer','perPerson','ticketTotal']){
+    $(key).textContent=c[key]===null?'—':format(c[key]);
+  }
+  $('incomeDetail').textContent=format(c.income);
+  $('balance').className=c.balance<0?'negative':c.balance>0?'positive':'';
+  $('chart').replaceChildren();
+  for(const [label,value] of [['Yemek',c.food],['Mekân',draft.venue],['Ulaşım',draft.travel],['Malzeme',draft.materials],['Eğitmen',draft.instructor],['Diğer',draft.other],['Özel giderler',c.extraExpense],['Yedek bütçe',c.buffer]]){
+    const item=document.createElement('div'),head=document.createElement('div');head.className='barhead';
+    const name=document.createElement('span');name.textContent=label;
+    const amt=document.createElement('strong');amt.textContent=format(value);head.append(name,amt);
+    const track=document.createElement('div');track.className='track';
+    const fill=document.createElement('div');fill.className='fill';fill.style.width=(c.total>0?value/c.total*100:0)+'%';
+    track.append(fill);item.append(head,track);$('chart').append(item);
+  }
+}
+function markDirty(){
+  dirty=true;status('Kaydedilmemiş değişiklik','dirty');renderSummary();
+}
+function renderItems(){
+  const holder=$('extraItems');holder.replaceChildren();
+  if(!draft)return;
+  if(!draft.extra_items.length){
+    const p=document.createElement('p');p.className='item-empty';p.textContent='İhtiyacınıza göre yeni gelir veya gider kalemi ekleyin.';holder.append(p);return;
+  }
+  draft.extra_items.forEach((item,index)=>{
+    const row=document.createElement('div');row.className='item-row';
+    const amount=document.createElement('div');amount.className='item-amount';
+    const amountLabel=document.createElement('span');amountLabel.textContent='Toplam';
+    const amountValue=document.createElement('strong');amountValue.textContent=format(item.qty*item.unit);amount.append(amountLabel,amountValue);
+    function update(){amountValue.textContent=format(item.qty*item.unit);markDirty()}
+    function makeInput(label,key,type){
+      const box=document.createElement('label');box.textContent=label;
+      const input=document.createElement('input');input.type=type;input.value=item[key];input.disabled=busy;
+      if(type==='number'){input.min='0';input.max='1000000000';input.step='0.01'}else{input.maxLength=100;input.placeholder='Örn. Sertifika'}
+      input.addEventListener('input',()=>{item[key]=type==='number'?safeNum(input.value):input.value;update()});
+      box.append(input);return box;
+    }
+    const typeLabel=document.createElement('label');typeLabel.textContent='Tür';
+    const select=document.createElement('select');
+    for(const [value,label] of [['expense','Gider'],['income','Gelir']]){
+      const option=document.createElement('option');option.value=value;option.textContent=label;select.append(option);
+    }
+    select.value=item.kind;select.disabled=busy;select.addEventListener('change',()=>{item.kind=select.value;update()});typeLabel.append(select);
+    const del=document.createElement('button');del.type='button';del.className='remove-item';del.textContent='×';del.disabled=busy;del.setAttribute('aria-label','Kalemi kaldır');
+    del.addEventListener('click',()=>{draft.extra_items.splice(index,1);markDirty();renderItems()});
+    row.append(makeInput('Kalem adı','label','text'),typeLabel,makeInput('Adet / miktar','qty','number'),makeInput('Birim fiyat (₺)','unit','number'),amount,del);holder.append(row);
+  });
+}
+$('addItem').addEventListener('click',()=>{
+  if(!draft||busy)return;
+  if(draft.extra_items.length>=MAX_ITEMS){alert('Bu etkinlik için en fazla '+MAX_ITEMS+' özel kalem eklenebilir.');return;}
+  draft.extra_items.push({id:itemId(),label:'',kind:'expense',qty:1,unit:0});markDirty();renderItems();
+  $('extraItems').lastElementChild?.querySelector('input')?.focus();
+});
+function render(){
+  renderList();$('editor').hidden=!draft;$('empty').hidden=!!draft;
+  if(!draft)return;
+  for(const key of fields)$(key).value=draft[key];
+  renderItems();renderSummary();
+}
+function resetDashboard(){
+  user=null;events=[];draft=null;dirty=false;$('accountEmail').textContent='';
+  $('app').hidden=true;$('authScreen').hidden=false;$('password').value='';
+  render();setBusy(false);
+}
+function ensureNoError(response){if(response.error)throw new Error(response.error.message);return response.data}
+async function openDashboard(account){
+  user=account;events=[];draft=null;dirty=false;
+  $('accountEmail').textContent=account.email||'';
+  $('authScreen').hidden=true;$('app').hidden=false;
+  render();setBusy(true);status('Yükleniyor…');
+  try{
+    const rows=ensureNoError(await client.from('events').select('*').order('created_at',{ascending:false}));
+    if(!user||user.id!==account.id)return;
+    events=rows.map(fromRow);draft=events[0]?copyEvent(events[0]):null;
+    render();status('Bulut bağlantısı hazır');
+  }catch(err){status('Yüklenemedi: '+err.message,'warn')}
+  finally{setBusy(false)}
+}
+async function authenticate(signup){
+  if(!client||busy)return;
+  const email=$('email').value.trim(),password=$('password').value;
+  if(!$('authForm').reportValidity())return;
+  setBusy(true);message('İşlem yapılıyor…');
+  try{
+    const result=signup?await client.auth.signUp({email,password,options:{emailRedirectTo:APP_URL}}):
+      await client.auth.signInWithPassword({email,password});
+    const data=ensureNoError(result);$('password').value='';
+    if(data.session&&data.user){message('');await openDashboard(data.user)}
+    else if(signup){message('Kayıt isteği gönderildi. E-posta kutunuzu kontrol edin.',true)}
+    else{message('Giriş tamamlanamadı. Hesabınızı doğrulayın.')}
+  }catch(err){message('İşlem başarısız: '+err.message)}
+  finally{setBusy(false)}
+}
+$('authForm').addEventListener('submit',e=>{e.preventDefault();authenticate(false)});
+$('signup').addEventListener('click',()=>authenticate(true));
+$('logout').addEventListener('click',async()=>{
+  if(!client||busy||!canDiscard())return;
+  setBusy(true);
+  try{ensureNoError(await client.auth.signOut({scope:'local'}));resetDashboard();message('Çıkış yapıldı.',true)}
+  catch(err){status('Çıkış yapılamadı: '+err.message,'warn')}
+  finally{setBusy(false)}
+});
+for(const key of fields)$(key).addEventListener('input',()=>{
+  if(!draft)return;
+  draft[key]=numberFields.includes(key)?safeNum($(key).value,key==='people'):$(key).value;
+  dirty=true;status('Kaydedilmemiş değişiklik','dirty');renderSummary();
+});
+$('add').addEventListener('click',()=>{
+  if(busy||!canDiscard())return;
+  draft=newEvent();dirty=true;render();status('Yeni etkinlik — kaydetmediniz','dirty');$('name').focus();$('name').select();
+});
+$('duplicate').addEventListener('click',()=>{
+  if(busy||!draft)return;
+  draft={...copyEvent(draft),id:null,name:(draft.name||'Etkinlik').slice(0,88)+' (Kopya)'};
+  dirty=true;render();status('Kopyayı kaydedin','dirty');
+});
+$('saveEvent').addEventListener('click',async()=>{
+  if(!client||!user||!draft||busy)return;
+  const owner=user.id, data=payload(draft);setBusy(true);status('Kaydediliyor…');
+  try{
+    const response=draft.id?await client.from('events').update(data).eq('id',draft.id).select().single():
+      await client.from('events').insert(data).select().single();
+    const saved=fromRow(ensureNoError(response));
+    if(!user||user.id!==owner)return;
+    const i=events.findIndex(e=>e.id===saved.id);
+    if(i<0)events.unshift(saved);else events[i]=saved;
+    draft=copyEvent(saved);dirty=false;render();status('Buluta kaydedildi');
+  }catch(err){status('Kaydedilemedi: '+err.message,'warn')}
+  finally{setBusy(false)}
+});
+$('remove').addEventListener('click',async()=>{
+  if(!draft||busy||!confirm('Bu etkinlik silinsin mi?'))return;
+  if(!draft.id){draft=events[0]?copyEvent(events[0]):null;dirty=false;render();status('Taslak silindi');return}
+  setBusy(true);
+  try{
+    const id=draft.id,deleted=ensureNoError(await client.from('events').delete().eq('id',id).select('id'));
+    if(deleted.length!==1)throw new Error('Etkinlik bulunamadı veya silme yetkiniz yok.');
+    events=events.filter(e=>e.id!==id);draft=events[0]?copyEvent(events[0]):null;dirty=false;render();status('Etkinlik silindi');
+  }catch(err){status('Silinemedi: '+err.message,'warn')}
+  finally{setBusy(false)}
+});
+function csvCell(value){
+  let s=String(value??'');
+  if(typeof value==='string'&&/^\s*[=+\-@]/.test(s))s="'"+s;
+  return '"'+s.replace(/"/g,'""')+'"';
+}
+$('csv').addEventListener('click',()=>{
+  if(!draft)return;const c=calculate(draft);
+  const rows=[['Kalem','Değer'],['Etkinlik',draft.name],['Katılımcı',draft.people],['Toplam gider',c.total],['Toplam gelir',c.income],['Bütçe dengesi',c.balance],['Kişi başı gider',c.perPerson],[],['Özel kalem','Tür','Adet / miktar','Birim fiyat (TL)','Toplam (TL)'],...draft.extra_items.map(i=>[i.label||'İsimsiz kalem',i.kind==='expense'?'Gider':'Gelir',i.qty,i.unit,i.qty*i.unit])];
+  const str='\uFEFF'+rows.map(row=>row.map(csvCell).join(';')).join('\r\n');
+  const url=URL.createObjectURL(new Blob([str],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='Etkinlik_Butcesi.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$('print').addEventListener('click',()=>window.print());
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+async function init(){
+  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(SUPABASE_URL)||
+     !SUPABASE_PUBLISHABLE_KEY.startsWith('sb_publishable_')){
+    message('Önce HTML dosyasındaki Supabase URL ve publishable key ayarlarını doldurun.');
+    $('login').disabled=true;$('signup').disabled=true;return;
+  }
+  if(!window.supabase?.createClient){message('Supabase kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edin.');$('login').disabled=true;$('signup').disabled=true;return}
+  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+  client.auth.onAuthStateChange((event)=>{
+    if(event==='SIGNED_OUT'){resetDashboard();message('Oturum kapandı.',true)}
+  });
+  setBusy(true);
+  try{
+    const result=await client.auth.getUser();
+    if(result.data?.user&&!result.error)await openDashboard(result.data.user);
+  }catch(err){message('Oturum kontrol edilemedi. Yeniden giriş yapın.')}
+  finally{setBusy(false)}
+}
+init();
+</script>
+</body>
+</html>
